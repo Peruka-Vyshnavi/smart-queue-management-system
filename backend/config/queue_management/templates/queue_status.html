@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Queue Status</title>
+</head>
+<body>
+    <script>
+    let refreshInterval;
+    function getQueueStatus(){
+        console.log("Queue status refreshed");
+        const tokenNumber = document.getElementById("token_number").value;
+        if (!tokenNumber){
+        alert("Please enter your token number");
+        return;
+    }
+    fetch(`/queue-status/${tokenNumber}/`)
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Token not found");
+        }
+        return response.json();
+    })
+    .then(data => {
+
+        document.getElementById("queue_details").innerHTML = `
+            <h3>Queue Details</h3>
+            <p>Token: ${data.token_number}</p>
+            <p>Customer: ${data.customer_name}</p>
+            <p>Status: ${data.status}</p>
+            <p>People Ahead: ${data.people_ahead}</p>
+            <p>Queue Position: ${data.queue_position}</p>
+            <p>Estimated Waiting Time: ${data.estimated_waiting_time} minutes</p>
+        `;
+
+        if (data.status === "COMPLETED" || data.status === "CANCELLED") {
+            clearInterval(refreshInterval);
+            refreshInterval = null;
+        }
+
+    })
+    .catch(error => {
+        document.getElementById("queue_details").innerHTML = error.message;
+        clearInterval(refreshInterval);
+        refreshInterval = null;
+    });
+}
+
+    </script>
+
+    <h2>Smart Queue Status</h2>
+
+    <label>Enter Token Number:</label>
+    <input type="text" id="token_number" placeholder="Example: A112">
+    <button onclick="startAutoRefresh()">
+    Check Status
+    </button>
+    function startAutoRefresh() {
+    clearInterval(refreshInterval);
+
+    getQueueStatus();
+
+    refreshInterval = setInterval(getQueueStatus, 5000);
+    }
+   
+
+
+    <div id="queue_details"></div>
+
+</body>
+</html>
